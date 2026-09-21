@@ -1476,7 +1476,7 @@ checkFull (const std::string_view &funcname, FuncF<F> func,
 	   const Description::FullRange &sample, const RoundSet &roundModes,
 	   FailMode failmode)
 {
-  checkTiled<F> (sample, sample.start, sample.end - sample.start, max_ulp,
+  checkTiled<F> (sample, sample.start, sample.end - sample.start + 1, max_ulp,
 		 false, false, true, roundModes, failmode, FullInputs<F> (),
 		 Shape1Out<F, FuncF<F>, FuncFReference<F>, ResultFloat<F> >{
 		     func, ref });
@@ -1489,7 +1489,7 @@ checkFullFloatpFloatp (const std::string_view &funcname, FuncFpFp<F> func,
 		       const Description::FullRange &sample,
 		       const RoundSet &roundModes, FailMode failmode)
 {
-  checkTiled<F> (sample, sample.start, sample.end - sample.start, max_ulp,
+  checkTiled<F> (sample, sample.start, sample.end - sample.start + 1, max_ulp,
 		 false, false, true, roundModes, failmode, FullInputs<F> (),
 		 Shape2Out<F>{ func, ref });
 }
