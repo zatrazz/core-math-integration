@@ -133,16 +133,20 @@ fi
 
 CHECKULPS="$BUILD_DIR/src/checkulps/checkulps"
 
-if [ ! -x "$CHECKULPS" ]; then
-  echo ">>> building checkulps in $BUILD_DIR" >&2
+# Configure only once per build directory, but always build: a reused build
+# directory may hold a checkulps from an older revision, which then rejects
+# the flags this script passes.
+if [ ! -f "$BUILD_DIR/CMakeCache.txt" ]; then
+  echo ">>> configuring checkulps in $BUILD_DIR" >&2
   declare -a CMAKE_ARGS=(-S "$SCRIPT_DIR" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release)
   if [ "$USE_CLANG" -eq 1 ]; then
     CMAKE_ARGS+=(-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++)
   fi
   cmake "${CMAKE_ARGS[@]}" >&2 || die "cmake configuration failed"
-  cmake --build "$BUILD_DIR" --target checkulps -j "$JOBS" >&2 \
-    || die "build failed"
 fi
+echo ">>> building checkulps in $BUILD_DIR" >&2
+cmake --build "$BUILD_DIR" --target checkulps -j "$JOBS" >&2 \
+  || die "build failed"
 [ -x "$CHECKULPS" ] || die "checkulps binary not found after build: $CHECKULPS"
 
 # --- glibc loader wrapper ---------------------------------------------------
