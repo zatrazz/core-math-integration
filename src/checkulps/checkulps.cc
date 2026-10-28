@@ -645,7 +645,7 @@ template <typename F> struct ResultFloatpFloatp
     if (std::isnan (ulp) || std::isinf (ulp))
       // Do not signal an error if the expected value is NaN/Inf.
       return 0.0;
-    return ulp >= max ? max : ulp;
+    return ulp;
   }
 
   bool
@@ -658,7 +658,7 @@ template <typename F> struct ResultFloatpFloatp
   checkFull (void) const
   {
     if (isSignaling (computed1) || isSignaling (computed2)
-	|| isSignaling (expected2) || isSignaling (expected2))
+	|| isSignaling (expected1) || isSignaling (expected2))
       return false;
 
     else if ((std::isnan (computed1) && std::isnan (expected1))
