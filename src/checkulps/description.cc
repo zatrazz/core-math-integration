@@ -192,6 +192,21 @@ handle2Arg (refimpls::FunctionType functype, const std::string &start_x,
     }
 }
 
+// Return whether V is a signaling NaN in the form [+-]snan (case
+// insensitive), as found in the CORE-MATH worst-case files.  The value lists
+// skip them: strtod can not parse them, there is no signaling-NaN model, and
+// the special inputs already cover the NaNs.
+static bool
+isSignalingNanToken (std::string_view v)
+{
+  if (!v.empty () && (v.front () == '+' || v.front () == '-'))
+    v.remove_prefix (1);
+  std::string lower (v);
+  for (auto &c : lower)
+    c = std::tolower (static_cast<unsigned char> (c));
+  return lower == "snan";
+}
+
 template <typename F>
 static std::expected<Description::SampleType, std::string>
 loadValueList (const std::string &vfile, bool symmetric)
@@ -205,10 +220,14 @@ loadValueList (const std::string &vfile, bool symmetric)
   std::string line;
   while (std::getline (in, line))
     {
+      // Only the first field is used: the CORE-MATH files may have a comment
+      // or other fields after the value.
       std::string_view trimmed = strhelper::trim (line);
-      if (trimmed.empty () || trimmed.front () == '#')
+      std::string_view value
+	  = trimmed.substr (0, trimmed.find_first_of (" \t#"));
+      if (value.empty () || isSignalingNanToken (value))
 	continue;
-      sample.values.push_back (TRY (parseRange<F> (std::string (trimmed))));
+      sample.values.push_back (TRY (parseRange<F> (std::string (value))));
     }
   if (sample.values.empty ())
     return std::unexpected (

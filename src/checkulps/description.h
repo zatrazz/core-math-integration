@@ -52,11 +52,12 @@ public:
   };
 
   // Explicit inputs read from a side file (one float per line, decimal or
-  // hexadecimal, '#' starts a comment) -- used for published hard-to-round
-  // worst cases (e.g. the CORE-MATH *.wc files), which form a measure-zero
-  // set that uniform range sampling cannot hit.  With "symmetric" the
-  // negation of every listed value is also checked (for odd/even functions
-  // whose worst-case tables only carry positive inputs).
+  // hexadecimal, '#' starts a comment, any other field after the value is
+  // ignored, and signaling NaN entries are skipped) -- used for published
+  // hard-to-round worst cases (e.g. the CORE-MATH *.wc files), which form a
+  // measure-zero set that uniform range sampling cannot hit.  With "symmetric"
+  // the negation of every listed value is also checked (for odd/even
+  // functions whose worst-case tables only carry positive inputs).
   template <typename F> struct SampleValues
   {
     std::string file;
