@@ -2157,6 +2157,17 @@ runFloatpFloatp (const Description &desc, const RoundSet &roundModes,
 			       max_ulp.value (), *psample, roundModes,
 			       failmode);
       else if (auto *psample
+	       = std::get_if<Description::SampleValues<F> > (&sample))
+	{
+	  printlnTimestamp ("Checking explicit worst-case values ({}, "
+			    "{} inputs)",
+			    psample->file, psample->values.size ());
+	  checkListFloatpFloatp (
+	      std::format ("worst-case values ({})", psample->file),
+	      psample->values, func.first, func.second, max_ulp.value (),
+	      roundModes, failmode);
+	}
+      else if (auto *psample
 	       = std::get_if<Description::ReductionRange> (&sample))
 	{
 	  if constexpr (std::is_same_v<F, double>)

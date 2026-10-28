@@ -256,8 +256,10 @@ handleValues (refimpls::FunctionType functype, const std::string &fname,
   switch (functype)
     {
     case refimpls::FunctionType::f32_f:
+    case refimpls::FunctionType::f32_f_fp_fp:
       return loadValueList<float> (path.string (), symmetric);
     case refimpls::FunctionType::f64_f:
+    case refimpls::FunctionType::f64_f_fp_fp:
       return loadValueList<double> (path.string (), symmetric);
     default:
       return std::unexpected (std::string (
